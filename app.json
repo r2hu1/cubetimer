@@ -17,7 +17,7 @@
         "foregroundImage": "./assets/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.r2hu1"
+      "package": "com.rivro.cubetimer"
     },
     "web": {
       "bundler": "metro",
@@ -31,7 +31,7 @@
         {
           "image": "./assets/logo.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#000000"
         }
       ],
       "expo-status-bar"
