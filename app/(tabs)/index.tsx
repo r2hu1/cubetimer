@@ -17,14 +17,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Icon } from '@/components/ui/icon';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import {
@@ -42,6 +34,7 @@ import { useTimerEngine } from '@/lib/timer/useTimerEngine';
 import { useSessionStore } from '@/store/useSessionStore';
 import { useSolveStore } from '@/store/useSolveStore';
 import { useRouter } from 'expo-router';
+import { cn } from '@/lib/utils';
 import { ChevronDown, Plus, SettingsIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
@@ -160,7 +153,7 @@ export default function HomeScreen() {
               <Icon as={ChevronDown} className="size-4 text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" sideOffset={6}>
+          <DropdownMenuContent>
             <DropdownMenuLabel>Session</DropdownMenuLabel>
             {sessions.map((session) => (
               <DropdownMenuItem
@@ -218,25 +211,26 @@ export default function HomeScreen() {
       </View>
 
       <Dialog open={newSessionOpen} onOpenChange={setNewSessionOpen}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>New session</DialogTitle>
           </DialogHeader>
-          <Label nativeID="new-session-puzzle" className="text-sm text-muted-foreground">
-            Puzzle
-          </Label>
-          <Select
-            value={{ value: newSessionPuzzle, label: newSessionPuzzle }}
-            onValueChange={(option) => option && setNewSessionPuzzle(option.value as PuzzleKey)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Puzzle" />
-            </SelectTrigger>
-            <SelectContent side="top">
-              {PUZZLES.map((puzzle) => (
-                <SelectItem key={puzzle} value={puzzle} label={puzzle} />
-              ))}
-            </SelectContent>
-          </Select>
+          <View className="flex-row flex-wrap gap-2">
+            {PUZZLES.map((puzzle) => {
+              const active = newSessionPuzzle === puzzle;
+              return (
+                <Pressable
+                  key={puzzle}
+                  className={cn(
+                    'flex-1 basis-1/3 items-center rounded-lg border py-4',
+                    active ? 'border-foreground bg-accent' : 'border-border'
+                  )}
+                  onPress={() => setNewSessionPuzzle(puzzle)}>
+                  <Text className={cn('text-sm', active && 'font-semibold')}>{puzzle}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <DialogFooter>
             <Button
               onPress={() => {
