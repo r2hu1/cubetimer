@@ -46,7 +46,7 @@ import { useSolveStore } from '@/store/useSolveStore';
 import { useLocalSearchParams } from 'expo-router';
 import * as React from 'react';
 import { useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { Button } from '@/components/ui/button';
 
@@ -97,10 +97,12 @@ export default function HistoryScreen() {
           <SelectTrigger>
             <SelectValue placeholder="Session" className={filter ? '' : 'text-muted-foreground'} />
           </SelectTrigger>
-          <SelectContent side="top">
-            {sessions.map((session) => (
-              <SelectItem key={session.id} label={session.name} value={session.id} />
-            ))}
+          <SelectContent className="min-w-[300px]">
+            <ScrollView className="max-h-72" nestedScrollEnabled>
+              {sessions.map((session) => (
+                <SelectItem key={session.id} label={session.name} value={session.id} />
+              ))}
+            </ScrollView>
           </SelectContent>
         </Select>
 
