@@ -39,7 +39,7 @@ import { ChevronDown, Plus, SettingsIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   FadeIn,
@@ -143,26 +143,25 @@ export default function HomeScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       <View className="flex-1 gap-4 bg-background px-5 pb-5 pt-4">
-        <DropdownMenu>
+        <DropdownMenu className="w-full">
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="secondary"
-              size="lg"
-              className="w-full shrink justify-between text-left">
+            <Button variant="outline" size="lg" className="w-full shrink justify-between text-left">
               <Text className="text-base font-semibold">{activeSession.name}</Text>
               <Icon as={ChevronDown} className="size-4 text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuLabel>Session</DropdownMenuLabel>
-            {sessions.map((session) => (
-              <DropdownMenuItem
-                key={session.id}
-                onPress={() => setActiveSession(session.id)}
-                className={session.id === activeSession.id ? 'bg-accent' : ''}>
-                <Text>{session.name}</Text>
-              </DropdownMenuItem>
-            ))}
+          <DropdownMenuContent className="min-w-[300px]">
+            <DropdownMenuLabel>Your Sessions</DropdownMenuLabel>
+            <ScrollView className="max-h-72" nestedScrollEnabled>
+              {sessions.map((session) => (
+                <DropdownMenuItem
+                  key={session.id}
+                  onPress={() => setActiveSession(session.id)}
+                  className={session.id === activeSession.id ? 'bg-accent' : ''}>
+                  <Text>{session.name}</Text>
+                </DropdownMenuItem>
+              ))}
+            </ScrollView>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onPress={() => {
