@@ -13,7 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { PUZZLES, type PuzzleKey } from '@/lib/stats/average';
 import { useSessionStore } from '@/store/useSessionStore';
-import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react-native';
+import { Monitor, Moon, Sun } from 'lucide-react-native';
 import * as React from 'react';
 import { View } from 'react-native';
 
