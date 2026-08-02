@@ -7,7 +7,9 @@
     "icon": "./assets/logo.png",
     "scheme": "cubetimer",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.r2hu1"
@@ -38,6 +40,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7a332715-0046-476c-9709-fda386d3263e"
+      }
     }
   }
 }
