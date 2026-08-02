@@ -168,7 +168,8 @@ export default function HomeScreen() {
               onPress={() => {
                 setNewSessionPuzzle('3x3');
                 setNewSessionOpen(true);
-              }}>
+              }}
+              className="w-full">
               <Icon as={Plus} className="size-4 text-muted-foreground" />
               <Text>New session</Text>
             </DropdownMenuItem>
