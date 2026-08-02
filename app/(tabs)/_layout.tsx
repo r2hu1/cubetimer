@@ -1,11 +1,13 @@
 import { THEME } from '@/lib/theme';
+import { useSessionStore } from '@/store/useSessionStore';
 import { Tabs } from 'expo-router';
 import { History, Settings, Timer } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 
 export default function TabsLayout() {
+  const themePref = useSessionStore((s) => s.theme);
   const { colorScheme } = useColorScheme();
-  const scheme = colorScheme ?? 'light';
+  const scheme = themePref === 'system' ? (colorScheme ?? 'light') : themePref;
   const theme = THEME[scheme];
 
   return (
