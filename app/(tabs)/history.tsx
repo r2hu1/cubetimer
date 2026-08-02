@@ -1,0 +1,241 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Text } from '@/components/ui/text';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+  formatTime,
+  formatTimestamp,
+  PLUS_TWO_MS,
+  type Penalty,
+  type Solve,
+} from '@/lib/stats/average';
+import { useSessionStore } from '@/store/useSessionStore';
+import { useSolveStore } from '@/store/useSolveStore';
+import { useLocalSearchParams } from 'expo-router';
+import * as React from 'react';
+import { useState } from 'react';
+import { FlatList, Pressable, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+
+export default function HistoryScreen() {
+  const sessions = useSessionStore((s) => s.sessions);
+  const activeSessionId = useSessionStore((s) => s.activeSessionId);
+  const solves = useSolveStore((s) => s.solves);
+  const setPenalty = useSolveStore((s) => s.setPenalty);
+  const setNotes = useSolveStore((s) => s.setNotes);
+  const deleteSolve = useSolveStore((s) => s.deleteSolve);
+
+  const { id: paramSessionId } = useLocalSearchParams<{ id?: string }>();
+  const [filter, setFilter] = useState<{ value: string; label: string } | undefined>(() => {
+    const initial = paramSessionId ?? activeSessionId;
+    const session = sessions.find((s) => s.id === initial);
+    return session ? { value: session.id, label: session.name } : undefined;
+  });
+  const filterId = filter?.value ?? activeSessionId;
+
+  const filteredSolves = solves
+    .filter((s) => s.sessionId === filterId)
+    .slice()
+    .reverse();
+
+  const [editing, setEditing] = useState<Solve | null>(null);
+  const [deleting, setDeleting] = useState<Solve | null>(null);
+  const [notesDraft, setNotesDraft] = useState('');
+
+  function openEditor(solve: Solve) {
+    setEditing(solve);
+    setNotesDraft(solve.notes ?? '');
+  }
+
+  return (
+    <>
+      <View className="flex-1 gap-4 bg-background px-3">
+        <Select
+          value={filter}
+          onValueChange={(option) =>
+            option && setFilter({ value: option.value, label: option.label })
+          }>
+          <SelectTrigger>
+            <SelectValue placeholder="Session" className={filter ? '' : 'text-muted-foreground'} />
+          </SelectTrigger>
+          <SelectContent side="top">
+            {sessions.map((session) => (
+              <SelectItem key={session.id} label={session.name} value={session.id} />
+            ))}
+          </SelectContent>
+        </Select>
+
+        {filteredSolves.length === 0 ? (
+          <View className="flex-1 items-center justify-center">
+            <Text variant="muted" className="text-center">
+              No solves yet for this session.
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={filteredSolves}
+            keyExtractor={(item) => item.id}
+            contentContainerClassName="gap-3 pb-8"
+            renderItem={({ item }) => (
+              <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(100)}>
+                <ContextMenu>
+                  <ContextMenuTrigger asChild>
+                    <Pressable onPress={() => openEditor(item)}>
+                      <SolveRow solve={item} />
+                    </Pressable>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuItem
+                      onPress={() =>
+                        setPenalty(item.id, item.penalty === 'plus2' ? 'none' : 'plus2')
+                      }>
+                      <Text>+2</Text>
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      onPress={() => setPenalty(item.id, item.penalty === 'dnf' ? 'none' : 'dnf')}>
+                      <Text>DNF</Text>
+                    </ContextMenuItem>
+                    <ContextMenuItem variant="destructive" onPress={() => setDeleting(item)}>
+                      <Text>Delete</Text>
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
+              </Animated.View>
+            )}
+          />
+        )}
+      </View>
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Solve details</DialogTitle>
+            <DialogDescription className="font-mono text-xs">{editing?.scramble}</DialogDescription>
+          </DialogHeader>
+
+          <Text className="text-sm font-medium">Penalty</Text>
+          {editing && (
+            <ToggleGroup
+              type="single"
+              value={editing.penalty}
+              variant="outline"
+              onValueChange={(v) => {
+                if (typeof v === 'string' && v) {
+                  setPenalty(editing.id, v as Penalty);
+                }
+              }}>
+              <ToggleGroupItem value="none" isFirst>
+                <Text>None</Text>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="plus2">
+                <Text>+2</Text>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="dnf" isLast>
+                <Text>DNF</Text>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
+
+          <Text className="text-sm font-medium">Notes</Text>
+          <Textarea
+            value={notesDraft}
+            onChangeText={setNotesDraft}
+            editable={editing !== null}
+            onEndEditing={() => editing && setNotes(editing.id, notesDraft.trim())}
+            placeholder="Optional notes…"
+          />
+
+          <DialogFooter>
+            <Pressable onPress={() => setEditing(null)}>
+              <Text>Done</Text>
+            </Pressable>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete solve?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove this solve from your history.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Text>Cancel</Text>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onPress={() => {
+                if (deleting) {
+                  deleteSolve(deleting.id);
+                }
+                setDeleting(null);
+              }}>
+              <Text>Delete</Text>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+function SolveRow({ solve }: { solve: Solve }) {
+  const effective =
+    solve.penalty === 'dnf' ? null : solve.time + (solve.penalty === 'plus2' ? PLUS_TWO_MS : 0);
+  return (
+    <Card className="gap-0 p-3 px-4">
+      <View className="gap-1">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="font-mono text-lg tabular-nums">{formatTime(effective)}</Text>
+          <Text variant="muted" className="text-xs">
+            {formatTimestamp(solve.startedAt)}
+          </Text>
+        </View>
+        <Text variant="muted" className="font-mono text-xs" numberOfLines={1}>
+          {solve.scramble}
+        </Text>
+        {solve.penalty !== 'none' && (
+          <Badge
+            variant={solve.penalty === 'dnf' ? 'destructive' : 'secondary'}
+            className="self-start">
+            <Text>{solve.penalty === 'dnf' ? 'DNF' : '+2'}</Text>
+          </Badge>
+        )}
+      </View>
+    </Card>
+  );
+}
