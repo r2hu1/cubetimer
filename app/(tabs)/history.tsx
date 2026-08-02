@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
+import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import {
   formatTime,
@@ -44,6 +45,7 @@ import {
 import { useSessionStore } from '@/store/useSessionStore';
 import { useSolveStore } from '@/store/useSolveStore';
 import { useLocalSearchParams } from 'expo-router';
+import { Inbox, Trash2, X, Zap } from 'lucide-react-native';
 import * as React from 'react';
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
@@ -59,10 +61,12 @@ const PENALTY_OPTIONS: { value: Penalty; label: string }[] = [
 export default function HistoryScreen() {
   const sessions = useSessionStore((s) => s.sessions);
   const activeSessionId = useSessionStore((s) => s.activeSessionId);
+  const deleteSession = useSessionStore((s) => s.deleteSession);
   const solves = useSolveStore((s) => s.solves);
   const setPenalty = useSolveStore((s) => s.setPenalty);
   const setNotes = useSolveStore((s) => s.setNotes);
   const deleteSolve = useSolveStore((s) => s.deleteSolve);
+  const deleteSolvesForSession = useSolveStore((s) => s.deleteSolvesForSession);
 
   const { id: paramSessionId } = useLocalSearchParams<{ id?: string }>();
   const [filter, setFilter] = useState<{ value: string; label: string } | undefined>(() => {
@@ -71,6 +75,9 @@ export default function HistoryScreen() {
     return session ? { value: session.id, label: session.name } : undefined;
   });
   const filterId = filter?.value ?? activeSessionId;
+  const activeSession = sessions.find((s) => s.id === activeSessionId) ?? sessions[0];
+  const displayFilter =
+    filter ?? (activeSession ? { value: activeSession.id, label: activeSession.name } : undefined);
 
   const filteredSolves = solves
     .filter((s) => s.sessionId === filterId)
@@ -79,6 +86,7 @@ export default function HistoryScreen() {
 
   const [editing, setEditing] = useState<Solve | null>(null);
   const [deleting, setDeleting] = useState<Solve | null>(null);
+  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
 
   function openEditor(solve: Solve) {
@@ -89,25 +97,36 @@ export default function HistoryScreen() {
   return (
     <>
       <View className="flex-1 gap-4 bg-background px-3">
-        <Select
-          value={filter}
-          onValueChange={(option) =>
-            option && setFilter({ value: option.value, label: option.label })
-          }>
-          <SelectTrigger>
-            <SelectValue placeholder="Session" className={filter ? '' : 'text-muted-foreground'} />
-          </SelectTrigger>
-          <SelectContent className="min-w-[300px]">
-            <ScrollView className="max-h-72" nestedScrollEnabled>
-              {sessions.map((session) => (
-                <SelectItem key={session.id} label={session.name} value={session.id} />
-              ))}
-            </ScrollView>
-          </SelectContent>
-        </Select>
+        <View className="flex-row gap-2">
+          <View className="flex-1">
+            <Select
+              value={displayFilter}
+              onValueChange={(option) =>
+                option && setFilter({ value: option.value, label: option.label })
+              }>
+              <SelectTrigger>
+                <SelectValue
+                  placeholder="Session"
+                  className={filter ? '' : 'text-muted-foreground'}
+                />
+              </SelectTrigger>
+              <SelectContent className="min-w-[300px]">
+                <ScrollView className="max-h-72" nestedScrollEnabled>
+                  {sessions.map((session) => (
+                    <SelectItem key={session.id} label={session.name} value={session.id} />
+                  ))}
+                </ScrollView>
+              </SelectContent>
+            </Select>
+          </View>
+          <Button variant="outline" size="icon" onPress={() => setDeletingSessionId(filterId)}>
+            <Icon as={Trash2} className="size-4" />
+          </Button>
+        </View>
 
         {filteredSolves.length === 0 ? (
-          <View className="flex-1 items-center justify-center">
+          <View className="flex-1 items-center justify-center gap-2">
+            <Icon as={Inbox} className="size-10 text-muted-foreground" />
             <Text variant="muted" className="text-center">
               No solves yet for this session.
             </Text>
@@ -130,13 +149,16 @@ export default function HistoryScreen() {
                       onPress={() =>
                         setPenalty(item.id, item.penalty === 'plus2' ? 'none' : 'plus2')
                       }>
+                      <Icon as={Zap} className="size-4 text-muted-foreground" />
                       <Text>+2</Text>
                     </ContextMenuItem>
                     <ContextMenuItem
                       onPress={() => setPenalty(item.id, item.penalty === 'dnf' ? 'none' : 'dnf')}>
+                      <Icon as={X} className="size-4 text-muted-foreground" />
                       <Text>DNF</Text>
                     </ContextMenuItem>
                     <ContextMenuItem variant="destructive" onPress={() => setDeleting(item)}>
+                      <Icon as={Trash2} className="size-4 text-destructive" />
                       <Text>Delete</Text>
                     </ContextMenuItem>
                   </ContextMenuContent>
@@ -203,6 +225,35 @@ export default function HistoryScreen() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={deletingSessionId !== null}
+        onOpenChange={(open) => !open && setDeletingSessionId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete session?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove the session and all of its solves.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Text>Cancel</Text>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onPress={() => {
+                if (deletingSessionId) {
+                  deleteSession(deletingSessionId);
+                  deleteSolvesForSession(deletingSessionId);
+                }
+                setDeletingSessionId(null);
+                setFilter(undefined);
+              }}>
+              <Text>Delete</Text>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
