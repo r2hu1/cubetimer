@@ -2,6 +2,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -10,6 +17,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Icon } from '@/components/ui/icon';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import {
@@ -17,7 +32,9 @@ import {
   bestSingle,
   calculateAverage,
   formatTime,
+  PUZZLES,
   type AverageResult,
+  type PuzzleKey,
 } from '@/lib/stats/average';
 import { generateScramble } from '@/lib/scrambler/threeByThree';
 import type { StopResult, TimerPhase } from '@/lib/timer/useTimerEngine';
@@ -67,6 +84,9 @@ export default function HomeScreen() {
   const [scramble, setScramble] = useState(() => generateScramble(activeSession.puzzle));
   const scrambleRef = useRef(scramble);
   scrambleRef.current = scramble;
+
+  const [newSessionOpen, setNewSessionOpen] = useState(false);
+  const [newSessionPuzzle, setNewSessionPuzzle] = useState<PuzzleKey>('3x3');
 
   React.useEffect(() => {
     setScramble(generateScramble(activeSession.puzzle));
@@ -151,7 +171,11 @@ export default function HomeScreen() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onPress={() => createSession()}>
+            <DropdownMenuItem
+              onPress={() => {
+                setNewSessionPuzzle('3x3');
+                setNewSessionOpen(true);
+              }}>
               <Icon as={Plus} className="size-4 text-muted-foreground" />
               <Text>New session</Text>
             </DropdownMenuItem>
@@ -192,6 +216,38 @@ export default function HomeScreen() {
           </View>
         </Card>
       </View>
+
+      <Dialog open={newSessionOpen} onOpenChange={setNewSessionOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>New session</DialogTitle>
+          </DialogHeader>
+          <Label nativeID="new-session-puzzle" className="text-sm text-muted-foreground">
+            Puzzle
+          </Label>
+          <Select
+            value={{ value: newSessionPuzzle, label: newSessionPuzzle }}
+            onValueChange={(option) => option && setNewSessionPuzzle(option.value as PuzzleKey)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Puzzle" />
+            </SelectTrigger>
+            <SelectContent side="top">
+              {PUZZLES.map((puzzle) => (
+                <SelectItem key={puzzle} value={puzzle} label={puzzle} />
+              ))}
+            </SelectContent>
+          </Select>
+          <DialogFooter>
+            <Button
+              onPress={() => {
+                createSession(undefined, newSessionPuzzle);
+                setNewSessionOpen(false);
+              }}>
+              <Text>Create</Text>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SafeAreaView>
   );
 }
