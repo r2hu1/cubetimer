@@ -189,7 +189,13 @@ export default function HistoryScreen() {
           />
 
           <DialogFooter>
-            <Button onPress={() => setEditing(null)}>
+            <Button
+              onPress={() => {
+                if (editing) {
+                  setNotes(editing.id, notesDraft.trim());
+                }
+                setEditing(null);
+              }}>
               <Text>Done</Text>
             </Button>
           </DialogFooter>
