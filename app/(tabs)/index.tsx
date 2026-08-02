@@ -55,7 +55,6 @@ import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   FadeIn,
@@ -178,9 +177,6 @@ export default function HomeScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       <View className="flex-1 gap-4 bg-background px-5 pb-5 pt-4">
-        <View className="items-center">
-          <Image source={require('@/assets/logo.png')} className="size-20" resizeMode="contain" />
-        </View>
         <DropdownMenu className="w-full">
           <DropdownMenuTrigger asChild>
             <Button
