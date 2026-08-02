@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/lib/utils';
 import {
   formatTime,
   formatTimestamp,
@@ -48,6 +48,12 @@ import * as React from 'react';
 import { useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+
+const PENALTY_OPTIONS: { value: Penalty; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'plus2', label: '+2' },
+  { value: 'dnf', label: 'DNF' },
+];
 
 export default function HistoryScreen() {
   const sessions = useSessionStore((s) => s.sessions);
@@ -147,25 +153,28 @@ export default function HistoryScreen() {
 
           <Text className="text-sm font-medium">Penalty</Text>
           {editing && (
-            <ToggleGroup
-              type="single"
-              value={editing.penalty}
-              variant="outline"
-              onValueChange={(v) => {
-                if (typeof v === 'string' && v) {
-                  setPenalty(editing.id, v as Penalty);
-                }
-              }}>
-              <ToggleGroupItem value="none" isFirst>
-                <Text>None</Text>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="plus2">
-                <Text>+2</Text>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="dnf" isLast>
-                <Text>DNF</Text>
-              </ToggleGroupItem>
-            </ToggleGroup>
+            <View className="flex-row overflow-hidden rounded-md border border-border">
+              {PENALTY_OPTIONS.map((option, index) => {
+                const active = editing.penalty === option.value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => {
+                      setPenalty(editing.id, option.value);
+                      setEditing(null);
+                    }}
+                    className={cn(
+                      'flex-1 items-center justify-center border-l border-border py-2',
+                      index === 0 && 'border-l-0',
+                      active && 'bg-accent'
+                    )}>
+                    <Text className={cn('text-sm font-medium', active && 'text-accent-foreground')}>
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           )}
 
           <Text className="text-sm font-medium">Notes</Text>
@@ -175,6 +184,7 @@ export default function HistoryScreen() {
             editable={editing !== null}
             onEndEditing={() => editing && setNotes(editing.id, notesDraft.trim())}
             placeholder="Optional notes…"
+            className="min-h-28"
           />
 
           <DialogFooter>
