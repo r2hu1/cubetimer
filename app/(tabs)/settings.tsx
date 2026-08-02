@@ -57,7 +57,7 @@ export default function SettingsScreen() {
   return (
     <View className="flex-1 gap-6 bg-background px-5 py-4">
       <View className="gap-3">
-        <Text className="text-sm font-semibold text-muted-foreground uppercase">Timer</Text>
+        <Text className="text-sm font-semibold uppercase text-muted-foreground">Timer</Text>
         <View className="gap-4">
           <SettingRow label="Inspection enabled">
             <Switch checked={settings.inspectionEnabled} onCheckedChange={updateInspection} />
@@ -90,42 +90,15 @@ export default function SettingsScreen() {
       </View>
 
       <View className="gap-3">
-        <Text className="text-sm font-semibold text-muted-foreground uppercase">Session</Text>
-        <View className="gap-4">
-          <View className="gap-2">
-            <Text className="text-sm text-muted-foreground">Session name</Text>
-            <Input
-              value={session.name}
-              onChangeText={(text) => renameSession(session.id, text)}
-            />
-          </View>
-          <Label nativeID="puzzle" className="text-sm text-muted-foreground">
-            Puzzle
-          </Label>
-          <Select
-            value={{ value: session.puzzle, label: session.puzzle }}
-            onValueChange={(option) =>
-              option && setSessionPuzzle(session.id, option.value as PuzzleKey)
-            }>
-            <SelectTrigger>
-              <SelectValue placeholder="Puzzle" />
-            </SelectTrigger>
-            <SelectContent side="top">
-              {PUZZLES.map((puzzle) => (
-                <SelectItem key={puzzle} label={puzzle} value={puzzle} />
-              ))}
-            </SelectContent>
-          </Select>
-        </View>
-      </View>
-
-      <View className="gap-3">
-        <Text className="text-sm font-semibold text-muted-foreground uppercase">Appearance</Text>
+        <Text className="text-sm font-semibold uppercase text-muted-foreground">Appearance</Text>
         <View className="flex-row gap-3">
           {THEME_OPTIONS.map((option) => {
             const active = theme === option.value;
             return (
-              <Pressable key={option.value} className="flex-1" onPress={() => setTheme(option.value)}>
+              <Pressable
+                key={option.value}
+                className="flex-1"
+                onPress={() => setTheme(option.value)}>
                 <View
                   className={cn(
                     'items-center gap-2 rounded-lg border py-4',
