@@ -10,7 +10,7 @@ export interface SessionSettings {
   inspectionEnabled: boolean;
   inspectionSeconds: number;
   holdDelayMs: number;
-  soundEnabled: boolean;
+  vibrationEnabled: boolean;
 }
 
 export type AppearanceTheme = 'system' | 'light' | 'dark';
@@ -40,7 +40,7 @@ export const DEFAULT_SESSION_SETTINGS: SessionSettings = {
   inspectionEnabled: true,
   inspectionSeconds: 15,
   holdDelayMs: 300,
-  soundEnabled: false,
+  vibrationEnabled: true,
 };
 
 export function createSessionRecord(name = '3x3 Practice', puzzle: PuzzleKey = DEFAULT_PUZZLE): Session {
@@ -108,6 +108,24 @@ export const useSessionStore = create<SessionStore>()(
     {
       name: 'cubetimer-sessions',
       storage: createJSONStorage(() => zustandStorage),
+      version: 1,
+      migrate: (persistedState) => {
+        const state = persistedState as { sessions?: Session[] };
+        if (!state.sessions) {
+          return persistedState;
+        }
+        return {
+          ...state,
+          sessions: state.sessions.map((s) => {
+            const old = s.settings as SessionSettings & { soundEnabled?: boolean };
+            if ('soundEnabled' in old) {
+              const { soundEnabled, ...rest } = old;
+              return { ...s, settings: { ...rest, vibrationEnabled: Boolean(soundEnabled) } };
+            }
+            return s;
+          }),
+        };
+      },
     }
   )
 );
