@@ -1,7 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,
   SelectContent,
@@ -12,10 +11,11 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { PUZZLES, type PuzzleKey } from '@/lib/stats/average';
+import { cn } from '@/lib/utils';
 import { useSessionStore } from '@/store/useSessionStore';
 import { Monitor, Moon, Sun } from 'lucide-react-native';
 import * as React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 const THEME_OPTIONS = [
   { value: 'system', label: 'System', icon: Monitor },
@@ -121,19 +121,26 @@ export default function SettingsScreen() {
 
       <View className="gap-3">
         <Text className="text-sm font-semibold text-muted-foreground uppercase">Appearance</Text>
-        <RadioGroup
-          value={theme}
-          onValueChange={(value) => setTheme(value as 'system' | 'light' | 'dark')}>
-          {THEME_OPTIONS.map((option) => (
-            <View key={option.value} className="flex-row items-center justify-between gap-4">
-              <View className="flex-row items-center gap-2">
-                <Icon as={option.icon} className="text-muted-foreground size-4" />
-                <Label className="text-sm">{option.label}</Label>
-              </View>
-              <RadioGroupItem value={option.value} />
-            </View>
-          ))}
-        </RadioGroup>
+        <View className="flex-row gap-3">
+          {THEME_OPTIONS.map((option) => {
+            const active = theme === option.value;
+            return (
+              <Pressable key={option.value} className="flex-1" onPress={() => setTheme(option.value)}>
+                <View
+                  className={cn(
+                    'items-center gap-2 rounded-lg border py-4',
+                    active ? 'border-foreground bg-accent' : 'border-border'
+                  )}>
+                  <Icon
+                    as={option.icon}
+                    className={cn('size-5', active ? 'text-foreground' : 'text-muted-foreground')}
+                  />
+                  <Text className={cn('text-sm', active && 'font-semibold')}>{option.label}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
