@@ -48,6 +48,7 @@ import * as React from 'react';
 import { useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { Button } from '@/components/ui/button';
 
 const PENALTY_OPTIONS: { value: Penalty; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -184,13 +185,13 @@ export default function HistoryScreen() {
             editable={editing !== null}
             onEndEditing={() => editing && setNotes(editing.id, notesDraft.trim())}
             placeholder="Optional notes…"
-            className="min-h-28"
+            className="min-h-28 min-w-full"
           />
 
           <DialogFooter>
-            <Pressable onPress={() => setEditing(null)}>
+            <Button onPress={() => setEditing(null)}>
               <Text>Done</Text>
-            </Pressable>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -238,6 +239,11 @@ function SolveRow({ solve }: { solve: Solve }) {
         <Text variant="muted" className="font-mono text-xs" numberOfLines={1}>
           {solve.scramble}
         </Text>
+        {solve.notes ? (
+          <Text variant="muted" className="text-sm" numberOfLines={2}>
+            {solve.notes}
+          </Text>
+        ) : null}
         {solve.penalty !== 'none' && (
           <Badge
             variant={solve.penalty === 'dnf' ? 'destructive' : 'secondary'}
