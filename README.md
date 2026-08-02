@@ -14,6 +14,18 @@ Hold to start, release to time your solve, tap to stop. Track your best, Ao5, an
 - **Haptics**: optional impact feedback on timer transitions
 - **Local-only**: persistence via AsyncStorage, zero network/auth code
 
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/01.jpeg" alt="Screenshot 1" width="200">
+  <img src="assets/screenshots/02.jpeg" alt="Screenshot 2" width="200">
+  <img src="assets/screenshots/03.jpeg" alt="Screenshot 3" width="200">
+</p>
+<p align="center">
+  <img src="assets/screenshots/04.jpeg" alt="Screenshot 4" width="200">
+  <img src="assets/screenshots/05.jpeg" alt="Screenshot 5" width="200">
+</p>
+
 ## Stack
 
 - [Expo](https://expo.dev) + [Expo Router](https://expo.dev/router) (file-based tabs)
