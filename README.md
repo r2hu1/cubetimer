@@ -1,73 +1,87 @@
-# Minimal Template
+# CubeTimer
 
-This is a [React Native](https://reactnative.dev/) project built with [Expo](https://expo.dev/) and [React Native Reusables](https://reactnativereusables.com).
+A local-first speedcubing timer for iOS, Android, and Web, built with Expo, Expo Router, and React Native Reusables.
 
-It was initialized using the following command, then the `Minimal (Nativewind)` template was selected when prompted:
+Hold to start, release to time your solve, tap to stop. Track your best, Ao5, and Ao12 with WCA-trimmed averages across named sessions — all data stays on your device.
 
-```bash
-npx @react-native-reusables/cli@latest init
-```
+## Features
+
+- **Timer**: hold-to-start with configurable hold delay, optional 15s inspection with +2/DNF penalties
+- **Sessions**: create sessions per puzzle (2x2–7x7, 3x3 OH), switch, rename, and delete
+- **History**: browse solves, edit penalty/notes, long-press for quick actions, filter by session
+- **Stats**: best single, Ao5, and Ao12 following WCA trimming rules, with personal-best pulse
+- **Theming**: light, dark, or system, applied across native nav and custom UI
+- **Haptics**: optional impact feedback on timer transitions
+- **Local-only**: persistence via AsyncStorage, zero network/auth code
+
+## Stack
+
+- [Expo](https://expo.dev) + [Expo Router](https://expo.dev/router) (file-based tabs)
+- [TypeScript](https://www.typescriptlang.org/) with strict mode
+- [NativeWind](https://www.nativewind.dev/) v4 + Tailwind CSS
+- [React Native Reusables](https://reactnativereusables.com) UI components
+- [Zustand](https://github.com/pmndrs/zustand) for state, persisted with `@react-native-async-storage/async-storage`
+- [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/) for UI-thread animations
+- [expo-haptics](https://docs.expo.dev/versions/latest/sdk/haptics/) for feedback
+- New Architecture enabled
 
 ## Getting Started
 
-To run the development server:
-
 ```bash
-    npm run dev
-    # or
-    yarn dev
-    # or
-    pnpm dev
-    # or
-    bun dev
+bun install
+bun run dev
 ```
 
-This will start the Expo Dev Server. Open the app in:
+This starts the Expo dev server:
 
-- **iOS**: press `i` to launch in the iOS simulator _(Mac only)_
-- **Android**: press `a` to launch in the Android emulator
-- **Web**: press `w` to run in a browser
+- **iOS**: press `i` (simulator, Mac only)
+- **Android**: press `a` (emulator)
+- **Web**: press `w` (browser)
 
-You can also scan the QR code using the [Expo Go](https://expo.dev/go) app on your device. This project fully supports running in Expo Go for quick testing on physical devices.
+Or scan the QR code with [Expo Go](https://expo.dev/go). The app runs in Expo Go — no dev build required.
 
-## Adding components
+> Note: this project uses [Bun](https://bun.sh) as the package manager. If you use `npm`/`yarn`/`pnpm`, reinstall with your preferred tool and commit the updated lockfile.
 
-You can add more reusable components using the CLI:
+## Project Structure
 
-```bash
-npx react-native-reusables/cli@latest add [...components]
+```
+app/
+  (tabs)/
+    _layout.tsx     # Tab bar (Timer / History / Settings)
+    index.tsx       # Home: session picker, scramble, timer, stats
+    history.tsx     # Solve list, detail dialog, delete flows
+    settings.tsx    # Timer, appearance settings
+  _layout.tsx       # Root: theme sync, safe area, navigation
+lib/
+  id.ts             # Zero-dependency ID generator
+  scrambler/        # 3x3 random-move scramble generator
+  stats/average.ts  # Solve types, WCA averages, time formatting
+  timer/            # useTimerEngine hook (idle/hold/ready/inspect/run/stop)
+store/
+  storage.ts        # AsyncStorage adapter for Zustand
+  useSessionStore.ts# Sessions + appearance, persisted
+  useSolveStore.ts  # Solves, persisted
+components/ui/      # React Native Reusables components (copy-in)
 ```
 
-> e.g. `npx react-native-reusables/cli@latest add input textarea`
+## Scripts
 
-If you don't specify any component names, you'll be prompted to select which components to add interactively. Use the `--all` flag to install all available components at once.
+| Script   | Description                        |
+| -------- | ---------------------------------- |
+| `dev`    | Start Expo dev server (`-c` clears cache) |
+| `android`| Start and open Android             |
+| `ios`    | Start and open iOS simulator       |
+| `web`    | Start and open web                 |
+| `clean`  | Remove `.expo` and `node_modules`  |
 
-## Project Features
+## Build & Deploy
 
-- ⚛️ Built with [Expo Router](https://expo.dev/router)
-- 🎨 Styled with [Tailwind CSS](https://tailwindcss.com/) via [Nativewind](https://www.nativewind.dev/)
-- 📦 UI powered by [React Native Reusables](https://github.com/founded-labs/react-native-reusables)
-- 🚀 New Architecture enabled
-- 🔥 Edge to Edge enabled
-- 📱 Runs on iOS, Android, and Web
+The easiest way to ship is with [EAS](https://expo.dev/eas):
 
-## Learn More
+```bash
+npx eas-cli login
+npx eas-cli build --platform ios   # or android / all
+npx eas-cli submit --platform ios  # once built
+```
 
-To dive deeper into the technologies used:
-
-- [React Native Docs](https://reactnative.dev/docs/getting-started)
-- [Expo Docs](https://docs.expo.dev/)
-- [Nativewind Docs](https://www.nativewind.dev/)
-- [React Native Reusables](https://reactnativereusables.com)
-
-## Deploy with EAS
-
-The easiest way to deploy your app is with [Expo Application Services (EAS)](https://expo.dev/eas).
-
-- [EAS Build](https://docs.expo.dev/build/introduction/)
-- [EAS Updates](https://docs.expo.dev/eas-update/introduction/)
-- [EAS Submit](https://docs.expo.dev/submit/introduction/)
-
----
-
-If you enjoy using React Native Reusables, please consider giving it a ⭐ on [GitHub](https://github.com/founded-labs/react-native-reusables). Your support means a lot!
+See the [EAS Build docs](https://docs.expo.dev/build/introduction/) for details.
